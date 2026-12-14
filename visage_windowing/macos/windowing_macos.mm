@@ -620,7 +620,7 @@ static constexpr double kMaxDrawLead = 0.6;
 }
 
 - (BOOL)acceptsFirstResponder {
-  return YES;
+  return self.visage_window == nullptr || !self.visage_window->keyboardToHost();
 }
 
 - (void)setFocused:(bool)focused {
@@ -914,7 +914,7 @@ static constexpr double kMaxDrawLead = 0.6;
 }
 
 - (void)makeKeyWindow {
-  if (!self.visage_window->isPopup())
+  if (!self.visage_window->isPopup() && !self.visage_window->keyboardToHost())
     [self.window makeKeyWindow];
 }
 
@@ -1135,7 +1135,8 @@ static constexpr double kMaxDrawLead = 0.6;
   if (new_window) {
     [new_window setAcceptsMouseMovedEvents:YES];
     [new_window setIgnoresMouseEvents:NO];
-    [new_window makeFirstResponder:self];
+    if (self.visage_window == nullptr || !self.visage_window->keyboardToHost())
+      [new_window makeFirstResponder:self];
     if (self.visage_window)
       self.visage_window->setParentWindow(new_window);
 
@@ -1473,10 +1474,11 @@ namespace visage {
   }
 
   std::unique_ptr<Window> createPluginWindow(const Dimension& width, const Dimension& height,
-                                             void* parent_handle) {
+                                             void* parent_handle, bool keyboard_to_host) {
     float scale = 1.0f;
     IBounds bounds = computeWindowBoundsWithScale({}, {}, width, height, scale);
-    return std::make_unique<WindowMac>(bounds.width(), bounds.height(), scale, parent_handle);
+    return std::make_unique<WindowMac>(bounds.width(), bounds.height(), scale, parent_handle,
+                                       keyboard_to_host);
   }
 
   WindowMac::WindowMac(int x, int y, int width, int height, float scale, Decoration decoration) :
@@ -1495,8 +1497,9 @@ namespace visage {
     createWindow();
   }
 
-  WindowMac::WindowMac(int width, int height, float scale, void* parent_handle) :
+  WindowMac::WindowMac(int width, int height, float scale, void* parent_handle, bool keyboard_to_host) :
       Window(width, height) {
+    setKeyboardToHost(keyboard_to_host); // before the view joins its parent: it would take the keyboard there
     setDpiScale(scale);
     parent_view_ = (__bridge NSView*)parent_handle;
     CGRect view_frame = CGRectMake(0.0f, 0.0f, width / scale, height / scale);
@@ -1586,8 +1589,10 @@ namespace visage {
       return;
 
     window_handle_ = window;
-    [window_handle_ makeFirstResponder:view_];
-    [NSApp activateIgnoringOtherApps:YES];
+    if (!keyboardToHost()) {
+      [window_handle_ makeFirstResponder:view_];
+      [NSApp activateIgnoringOtherApps:YES];
+    }
     resetBackingScale();
   }
 

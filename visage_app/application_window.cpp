@@ -71,7 +71,7 @@ namespace visage {
 
   void ApplicationWindow::show(const Dimension& width, const Dimension& height, void* parent_window) {
     removeFromWindow();
-    window_ = createPluginWindow(width, height, parent_window);
+    window_ = createPluginWindow(width, height, parent_window, keyboard_to_host_);
     showWindow(false);
   }
 
