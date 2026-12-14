@@ -140,9 +140,12 @@ namespace visage {
   }
 
   std::unique_ptr<Window> createPluginWindow(const Dimension& width, const Dimension& height,
-                                             void* parent_handle) {
+                                             void* parent_handle, bool keyboard_to_host) {
     _plugin_windows = true;
-    return createPluginWindowX11(width, height, parent_handle);
+    std::unique_ptr<Window> window = createPluginWindowX11(width, height, parent_handle);
+    if (window)
+      window->setKeyboardToHost(keyboard_to_host);
+    return window;
   }
 
   void* headlessWindowHandle() {

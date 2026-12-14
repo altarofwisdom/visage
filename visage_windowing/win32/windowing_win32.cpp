@@ -1202,8 +1202,10 @@ namespace visage {
       return 0;
     }
     case WM_LBUTTONDOWN: {
-      SetFocus(static_cast<HWND>(nativeHandle()));
-      SetFocus(hwnd);
+      if (!keyboardToHost()) {
+        SetFocus(static_cast<HWND>(nativeHandle()));
+        SetFocus(hwnd);
+      }
       handleMouseDown(kMouseButtonLeft, GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param),
                       mouseButtonState(w_param), keyboardModifiers());
       if (!IsWindow(hwnd))
@@ -1262,7 +1264,8 @@ namespace visage {
       return 0;
     }
     case WM_RBUTTONDOWN: {
-      SetFocus(hwnd);
+      if (!keyboardToHost())
+        SetFocus(hwnd);
       SetCapture(hwnd);
       handleMouseDown(kMouseButtonRight, GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param),
                       mouseButtonState(w_param), keyboardModifiers());
@@ -1277,7 +1280,8 @@ namespace visage {
       return 0;
     }
     case WM_MBUTTONDOWN: {
-      SetFocus(hwnd);
+      if (!keyboardToHost())
+        SetFocus(hwnd);
       SetCapture(hwnd);
       handleMouseDown(kMouseButtonMiddle, GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param),
                       mouseButtonState(w_param), keyboardModifiers());
@@ -1557,12 +1561,14 @@ namespace visage {
   }
 
   std::unique_ptr<Window> createPluginWindow(const Dimension& width, const Dimension& height,
-                                             void* parent_handle) {
+                                             void* parent_handle, bool keyboard_to_host) {
     HWND parent = static_cast<HWND>(parent_handle);
     DpiAwareness dpi_awareness;
     HMONITOR monitor = MonitorFromWindow(parent, MONITOR_DEFAULTTONEAREST);
     IBounds bounds = boundsInMonitor(monitor, dpi_awareness.dpiScale(parent), 0, 0, width, height);
-    return std::make_unique<WindowWin32>(bounds.width(), bounds.height(), parent_handle);
+    auto window = std::make_unique<WindowWin32>(bounds.width(), bounds.height(), parent_handle);
+    window->setKeyboardToHost(keyboard_to_host);
+    return window;
   }
 
   WindowWin32::WindowWin32(int x, int y, int width, int height, Decoration decoration) :
@@ -1683,7 +1689,8 @@ namespace visage {
 
   void WindowWin32::show(int show_flag) {
     ShowWindow(window_handle_, show_flag);
-    SetFocus(window_handle_);
+    if (!keyboardToHost())
+      SetFocus(window_handle_);
 
     if (v_blank_thread_ == nullptr) {
       v_blank_thread_ = std::make_unique<VBlankThread>(this);

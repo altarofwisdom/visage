@@ -38,6 +38,9 @@ namespace visage {
     bool isAlwaysOnTop() const { return always_on_top_; }
     void setWindowOnTop(bool on_top);
 
+    void setKeyboardToHost(bool to_host) { keyboard_to_host_ = to_host; }
+    bool keyboardToHost() const { return keyboard_to_host_; }
+
     void setWindowDecoration(Window::Decoration decoration) {
       decoration_ = decoration;
       if (decoration_ == Window::Decoration::Client)
@@ -87,6 +90,7 @@ namespace visage {
     Window::Decoration decoration_ = Window::Decoration::Native;
     std::string title_;
     bool always_on_top_ = false;
+    bool keyboard_to_host_ = false;
     std::unique_ptr<Window> window_;
   };
 }

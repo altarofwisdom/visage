@@ -242,6 +242,9 @@ namespace visage {
     void cleanupDragDropSource();
     void setVisible(bool visible) { visible_ = visible; }
 
+    bool keyboardToHost() const { return keyboard_to_host_; }
+    void setKeyboardToHost(bool to_host) { keyboard_to_host_ = to_host; }
+
   private:
     static constexpr int kDoubleClickDistance = 2;
     static int double_click_speed_;
@@ -261,6 +264,7 @@ namespace visage {
     std::function<void(const FrameDecoration&)> frame_decoration_callback_ = nullptr;
     float dpi_scale_ = 1.0f;
     bool visible_ = true;
+    bool keyboard_to_host_ = false;
     bool mouse_relative_mode_ = false;
     int client_width_ = 0;
     int client_height_ = 0;
@@ -289,7 +293,7 @@ namespace visage {
                                        const Dimension& width, const Dimension& height,
                                        Window::Decoration decoration_style = Window::Decoration::Native);
   std::unique_ptr<Window> createPluginWindow(const Dimension& width, const Dimension& height,
-                                             void* parent_handle);
+                                             void* parent_handle, bool keyboard_to_host = false);
 
   inline std::unique_ptr<Window> createWindow(const Dimension& width, const Dimension& height,
                                               Window::Decoration decoration_style = Window::Decoration::Native) {

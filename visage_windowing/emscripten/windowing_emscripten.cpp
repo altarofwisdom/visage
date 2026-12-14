@@ -169,7 +169,7 @@ namespace visage {
   void closeApplication() { }
 
   std::unique_ptr<Window> createPluginWindow(const Dimension& width, const Dimension& height,
-                                             void* parent_handle) {
+                                             void* parent_handle, bool keyboard_to_host) {
     VISAGE_ASSERT(false);
     return nullptr;
   }
