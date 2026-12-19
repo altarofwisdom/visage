@@ -138,6 +138,11 @@ namespace visage {
     virtual void processPluginFdEvents() { }
     virtual int posixFd() const { return -1; }
 
+    // Starts dragging these files out of the window now, while the left mouse button is held: from a mouse drag
+    // handler, once the application has decided the gesture is a drag. X11 only (where the window holds the pointer
+    // during the gesture); false elsewhere and when a drag is already under way.
+    virtual bool startFileDrag(const std::vector<std::string>& files) { return false; }
+
     virtual void show() = 0;
     virtual void showMaximized() = 0;
     virtual void hide() = 0;

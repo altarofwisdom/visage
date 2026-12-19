@@ -1743,6 +1743,19 @@ namespace visage {
     return result;
   }
 
+  bool WindowX11::startFileDrag(const std::vector<std::string>& files) {
+    if (files.empty() || drag_drop_out_state_.dragging || x11_ == nullptr || x11_->display() == nullptr)
+      return false;
+
+    X11Connection::DisplayLock lock(x11_);
+    drag_drop_out_state_ = {};
+    drag_drop_out_state_.dragging = true;
+    XSetSelectionOwner(x11_->display(), x11_->dndSelection(), window_handle_, last_pointer_time_);
+    setCursorStyleX11(MouseCursor::MultiDirectionalResize);
+    drag_drop_files_ = files;
+    return true;
+  }
+
   ::Window WindowX11::dragDropTarget() const {
     ::Window window = x11_->rootWindow();
     while (window) {
@@ -2098,6 +2111,7 @@ namespace visage {
     }
     case MotionNotify: {
       last_active_window_ = this;
+      last_pointer_time_ = event.xmotion.time;
 
       if (window_operation_ & kMoveWindow) {
         X11Connection::DisplayLock lock(x11_);
@@ -2206,6 +2220,7 @@ namespace visage {
         }
 
         mouse_down_position_ = { event.xbutton.x, event.xbutton.y };
+        last_pointer_time_ = event.xbutton.time;
 
         drag_drop_out_state_.dragging = isDragDropSource();
         if (drag_drop_out_state_.dragging) {

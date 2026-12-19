@@ -309,6 +309,7 @@ namespace visage {
     void hide() override;
     void close() override;
     bool isShowing() const override;
+    bool startFileDrag(const std::vector<std::string>& files) override;
     bool isClosed() const override;
     void setFixedAspectRatio(bool fixed) override;
 
@@ -367,6 +368,7 @@ namespace visage {
     X11Connection* x11_ = nullptr;
     std::unique_ptr<X11Connection> plugin_x11_;
     DragDropOutState drag_drop_out_state_;
+    ::Time last_pointer_time_ = CurrentTime; // of the last button press or motion: owner time of a drag selection
     std::vector<std::string> drag_drop_files_;
     bool drag_drop_incremental_ = false;
     std::string drag_drop_data_;
